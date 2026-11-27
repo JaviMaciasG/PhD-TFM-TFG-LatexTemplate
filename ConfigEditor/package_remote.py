@@ -94,6 +94,8 @@ def main():
     parser.add_argument("--target", choices=TARGET_GROUPS, required=True)
     parser.add_argument("--ref", help="Pushed branch or tag (default: current tracked branch)")
     parser.add_argument("--repo", help="GitHub owner/repository (requires --ref)")
+    parser.add_argument("--windows-redist-authorized", action="store_true",
+                        help="Request app-local official VS runtime files when publisher redistribution eligibility has been confirmed.")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist" / "packages" / "remote")
     args = parser.parse_args()
     if args.repo and not args.ref:
@@ -106,7 +108,9 @@ def main():
         title = f"Package editor {args.target} ({request_id})"
         print(f"[INF] Requesting {args.target} on {ref!r}; waiting for the new workflow run.", flush=True)
         gh(args.repo, "workflow", "run", WORKFLOW, "--ref", ref, "--raw-field", f"target={args.target}",
-           "--raw-field", f"request_id={request_id}", capture=False)
+           "--raw-field", f"request_id={request_id}",
+           "--raw-field", f"windows_redist_authorized={'true' if args.windows_redist_authorized else 'false'}",
+           capture=False)
         run_id = find_run(args.repo, title, expected_head)
         print(f"[INF] GitHub Actions run: {run_id}", flush=True)
         gh(args.repo, "run", "watch", str(run_id), "--exit-status", capture=False)

@@ -3,6 +3,7 @@ PACKAGE_PYTHON ?= .venv-package/bin/python
 PACKAGE_REF ?=
 PACKAGE_REPO ?=
 PACKAGE_DOWNLOAD_DIR ?= dist/packages/remote
+WINDOWS_REDIST_AUTHORIZED ?= false
 SMOKE_PROJECT ?= $(if $(wildcard ../Config/myconfig.tex),..)
 
 REMOTE_ARGS = $(if $(PACKAGE_REF),--ref "$(PACKAGE_REF)") \
@@ -23,6 +24,7 @@ help:
 	@echo 'make all (package-all)     - build all four native packages'
 	@echo 'make clean (package-clean) - remove build/, dist/ and .venv-package/ only'
 	@echo 'Remote builds use gh and a pushed ref; set PACKAGE_REF and PACKAGE_REPO to override.'
+	@echo 'Windows default omits app-local VC++ DLLs and includes LEEME-YA.txt; use WINDOWS_REDIST_AUTHORIZED=true only if eligible.'
 	@echo 'Other overrides: PYTHON, PACKAGE_PYTHON, PACKAGE_DOWNLOAD_DIR, SMOKE_PROJECT.'
 
 distrib:
@@ -42,7 +44,7 @@ endif
 	"$(PACKAGE_PYTHON)" package_bundle.py --target linux-x64 $(if $(SMOKE_PROJECT),--smoke-test-project "$(SMOKE_PROJECT)")
 
 package-windows:
-	"$(PYTHON)" package_remote.py --target windows-x64 $(REMOTE_ARGS)
+	"$(PYTHON)" package_remote.py --target windows-x64 $(if $(filter true,$(WINDOWS_REDIST_AUTHORIZED)),--windows-redist-authorized) $(REMOTE_ARGS)
 
 package-macos:
 	"$(PYTHON)" package_remote.py --target macos $(REMOTE_ARGS)

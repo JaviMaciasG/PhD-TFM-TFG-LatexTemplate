@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 from build_standalone import APP, ROOT
+from legal_bundle import generate_legal_files
 
 
 TARGETS = {
@@ -48,14 +49,11 @@ def package_filename(target):
     return f"{APP}-{target}{suffix}"
 
 
-def make_archive(dist, target, smoke_project=None):
+def make_archive(dist, target, smoke_project=None, vc_redist_root=None,
+                 windows_redist_authorized=False):
     bundle, executable = bundle_files(dist, target)
     if not executable.is_file():
         raise FileNotFoundError(f"Native executable not found: {executable}")
-    if smoke_project:
-        subprocess.run([str(executable), "--smoke-test", str(smoke_project.resolve())],
-                       env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
-                       check=True, timeout=45)
     packages = dist / "packages"
     packages.mkdir(exist_ok=True)
     prefix = packages / f"{APP}-{target}"
@@ -64,8 +62,22 @@ def make_archive(dist, target, smoke_project=None):
         payload.mkdir()
         destination = payload / bundle.name if target.startswith("macos-") else payload
         shutil.copytree(bundle, destination, symlinks=True, dirs_exist_ok=True)
+        from package_source import make_source_archive
+        make_source_archive(ROOT, payload / "SOURCE" / "ConfigEditor-source.zip")
         shutil.copy2(ROOT / "README.md", payload)
         shutil.copy2(license_file(), payload)
+        legal_summary = generate_legal_files(
+            payload, target, vc_redist_root=vc_redist_root,
+            windows_redist_authorized=windows_redist_authorized,
+        )
+        print(f"[INF] Legal package inventory: {legal_summary}")
+        if smoke_project:
+            staged_executable = (destination / "Contents" / "MacOS" / APP
+                                 if target.startswith("macos-") else
+                                 destination / (f"{APP}.exe" if target == "windows-x64" else APP))
+            subprocess.run([str(staged_executable), "--smoke-test", str(smoke_project.resolve())],
+                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"},
+                           check=True, timeout=45)
         if target.startswith("macos-"):
             archive = prefix.with_suffix(".zip")
             subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
@@ -84,6 +96,10 @@ def main():
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     parser.add_argument("--target", choices=tuple(TARGETS.values()))
     parser.add_argument("--smoke-test-project", type=Path)
+    parser.add_argument("--vc-redist-root", type=Path,
+                        help="Official Visual Studio 2022 VC\\Redist\\MSVC directory (Windows only).")
+    parser.add_argument("--windows-redist-authorized", action="store_true",
+                        help="Confirm publisher eligibility to redistribute unmodified official VS runtime files.")
     parser.add_argument("--check-platform", action="store_true", help="Validate the target without building")
     args = parser.parse_args()
     try:
@@ -93,7 +109,8 @@ def main():
     if args.target and target != args.target:
         parser.error(f"Target {args.target} does not match the native platform {target}.")
     if not args.check_platform:
-        print(make_archive(args.dist_dir.resolve(), target, args.smoke_test_project))
+        print(make_archive(args.dist_dir.resolve(), target, args.smoke_test_project,
+                           args.vc_redist_root, args.windows_redist_authorized))
 
 
 if __name__ == "__main__":

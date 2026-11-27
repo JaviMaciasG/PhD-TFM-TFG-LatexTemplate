@@ -12,10 +12,11 @@ def make_source_archive(root, output):
     files = [root / name for name in (
         "Makefile", "README.md", "requirements.txt", "packaging-requirements.txt",
         "run_editor.py", "build_standalone.py", "package_bundle.py",
-        "package_remote.py", "package_source.py",
+        "package_remote.py", "package_source.py", "legal_bundle.py",
     )]
     for directory in ("config_editor", "tests"):
         files.extend(sorted((root / directory).glob("*.py")))
+    files.extend(sorted((root / "legal").glob("*.json")))
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".editor-source-", dir=output.parent) as stage:
         staged = Path(stage) / output.name

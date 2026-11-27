@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "editor",
+      "name": "Editor de la configuración de la plantilla LaTeX",
+      "version": "repository revision",
+      "license": "GPL-3.0-only",
+      "copyright": "Copyright contributors to PhD-TFM-TFG-LatexTemplate",
+      "source": "https://github.com/JaviMaciasG/PhD-TFM-TFG-LatexTemplate"
+    },
+    {
+      "id": "python",
+      "name": "CPython",
+      "version": "runtime version detected at build time",
+      "license": "PSF-2.0",
+      "copyright": "Python Software Foundation",
+      "source": "https://github.com/python/cpython"
+    },
+    {
+      "id": "pyside6",
+      "name": "PySide6 Essentials and Shiboken6",
+      "version": "dependency version detected at build time",
+      "license": "GPL-3.0-only (selected option; upstream also offers LGPL/GPL options)",
+      "copyright": "The Qt Company Ltd. and contributors",
+      "source": "https://code.qt.io/cgit/pyside/pyside-setup.git/"
+    },
+    {
+      "id": "qt",
+      "name": "Qt libraries distributed by Qt for Python",
+      "version": "dependency version detected at build time",
+      "license": "GPL-3.0-only (selected option; see upstream third-party notices)",
+      "copyright": "The Qt Company Ltd. and third-party contributors",
+      "source": "https://code.qt.io/cgit/qt/"
+    },
+    {
+      "id": "openssl",
+      "name": "OpenSSL",
+      "version": "version detected from packaged libraries where available",
+      "license": "Apache-2.0",
+      "copyright": "OpenSSL Software Foundation",
+      "source": "https://github.com/openssl/openssl"
+    },
+    {
+      "id": "icu",
+      "name": "International Components for Unicode (ICU)",
+      "version": "version detected from packaged libraries where available",
+      "license": "Unicode-3.0",
+      "copyright": "Unicode, Inc. and third-party contributors; see included ICU license text",
+      "source": "https://github.com/unicode-org/icu"
+    },
+    {
+      "id": "pyinstaller",
+      "name": "PyInstaller bootloader and runtime support",
+      "version": "build-time version detected at packaging time",
+      "license": "GPL-2.0-or-later with bootloader exception; runtime hooks under Apache-2.0",
+      "copyright": "PyInstaller Development Team and contributors",
+      "source": "https://github.com/pyinstaller/pyinstaller"
+    },
+    {
+      "id": "pyinstaller-hooks-contrib",
+      "name": "PyInstaller Community Runtime Hooks",
+      "version": "build-time version detected at packaging time",
+      "license": "GPL-2.0-or-later for hooks; Apache-2.0 for runtime hooks",
+      "copyright": "PyInstaller Community Hooks contributors",
+      "source": "https://github.com/pyinstaller/pyinstaller-hooks-contrib"
+    },
+    {
+      "id": "msvc-redist",
+      "name": "Microsoft Visual C++ Runtime",
+      "version": "version of official Visual Studio redistributable used at build time",
+      "license": "Microsoft Visual Studio license terms; redistributable files must remain unmodified",
+      "copyright": "Microsoft Corporation",
+      "source": "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution"
+    }
+  ],
+  "links": {
+    "qtLicenses": "https://doc.qt.io/qtforpython-6/licenses.html",
+    "qtThirdParty": "https://doc.qt.io/qt-6/licenses-used-in-qt.html",
+    "pythonLicense": "https://docs.python.org/3/license.html",
+    "opensslLicense": "https://www.openssl.org/source/license.html",
+    "icuLicense": "https://github.com/unicode-org/icu/blob/main/LICENSE",
+    "microsoftUcrt": "https://learn.microsoft.com/en-us/cpp/windows/universal-crt-deployment?view=msvc-170"
+  }
+}

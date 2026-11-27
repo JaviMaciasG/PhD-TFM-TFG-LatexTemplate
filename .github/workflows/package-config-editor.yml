@@ -18,6 +18,10 @@ on:
       request_id:
         description: Optional request identifier used by the Makefile
         type: string
+      windows_redist_authorized:
+        description: Confirm publisher eligibility to redistribute the unmodified official VS 2022 runtime files for Windows packages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,7 +65,22 @@ jobs:
       - name: Build native app
         run: python build_standalone.py
       - name: Launch in smoke-test mode and archive
+        if: runner.os != 'Windows'
         run: python package_bundle.py --target ${{ matrix.target }} --smoke-test-project ..
+      - name: Archive Windows package with user-installed VC++ runtime
+        if: runner.os == 'Windows' && inputs.windows_redist_authorized != true
+        run: python package_bundle.py --target windows-x64 --smoke-test-project ..
+      - name: Locate official Visual Studio redistributable and archive Windows package
+        if: runner.os == 'Windows' && inputs.windows_redist_authorized == true
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path $vswhere)) { throw 'vswhere.exe was not found on the Windows runner.' }
+          $vs = & $vswhere -latest -products '*' -property installationPath
+          if (-not $vs) { throw 'Visual Studio installation was not found.' }
+          $redist = Join-Path $vs 'VC\Redist\MSVC'
+          if (-not (Test-Path $redist)) { throw "Official redistributable tree not found: $redist" }
+          python package_bundle.py --target windows-x64 --smoke-test-project .. --windows-redist-authorized --vc-redist-root "$redist"
       - uses: actions/upload-artifact@v6
         with:
           name: ConfigEditor-${{ matrix.target }}

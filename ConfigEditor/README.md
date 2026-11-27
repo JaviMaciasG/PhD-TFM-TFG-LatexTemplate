@@ -71,6 +71,23 @@ Desde `ConfigEditor/`, usa `make help` para ver los objetivos disponibles:
   `make clean` elimina los directorios de compilación y empaquetado
   locales; no borra `.venv/` ni toca la plantilla.
 
+Los paquetes nativos incluyen `THIRD-PARTY-NOTICES.txt`, `LICENSES/`,
+`SOURCE-CODE.txt` y `SBOM.spdx.json`, generados a partir del contenido real
+del paquete. El empaquetado se detiene ante bibliotecas nativas sin
+clasificar. Windows requiere Windows 10 o posterior y no incluye copias
+locales del API Set ni del Universal CRT. Por defecto, el ZIP de Windows
+tampoco incluye las DLL locales del runtime de Microsoft Visual C++ e
+incluye un `LEEME-YA.txt` destacado con instrucciones para instalar el
+redistribuible oficial x64. Si el equipo ya tiene una versión compatible,
+no hace falta reinstalarlo.
+
+Solo si el responsable de la distribución ha confirmado que puede
+redistribuir esos archivos, puede solicitarse la variante con runtime
+integrado usando `make package-windows WINDOWS_REDIST_AUTHORIZED=true`.
+Esta opción copia archivos oficiales de Visual Studio sin modificarlos,
+pero la confirmación no sustituye la revisión de las condiciones de
+redistribución aplicables.
+
 Los objetivos remotos requieren `gh auth login` y que el flujo de
 empaquetado esté en la rama predeterminada del repositorio en GitHub.
 Usan la rama actual publicada o la rama o etiqueta que indiques con
