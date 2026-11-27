@@ -104,6 +104,7 @@ for explicit_file in \
   README.md \
   Makefile \
   Tools/sync-git-sources.sh \
+  Tools/student-distrib.py \
   Tools/prepare-book.bat \
   Tools/prepare-book.command \
   Tools/prepare-book.sh \

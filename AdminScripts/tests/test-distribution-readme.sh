@@ -74,8 +74,8 @@ case ${0##*/} in
     else
       # Every staged build must receive the project README, not the upstream one.
       cmp "$EXPECTED_PROJECT_README" "$(dirname "$directory")/README.md"
-      if [[ ${3:-} == all_latexmk ]]; then
-        grep -Fq '\item \texttt{TEST-DEGREE}' "$directory/appendix/titulaciones-soportadas.tex"
+      if [[ ${directory##*/} == . ]]; then
+        grep -Fq '\item \texttt{TEST-DEGREE}' "$directory/Book/appendix/titulaciones-soportadas.tex"
       fi
     fi
     exit 0 ;;
@@ -166,7 +166,7 @@ unzip -q "$source_root/$base.zip" -d "$fixture/zip"
 for unpacked in "$fixture/tgz" "$fixture/zip"; do
   cmp "$source_root/Documentation/es/README-PROYECTO.md" "$unpacked/README.md"
   [[ -s $unpacked/00-README.pdf && -s $unpacked/Book/book.tex && -s $unpacked/Config/myconfig.tex ]]
-  for tool in prepare-book.bat prepare-book.command prepare-book.sh estructuras.tsv sync-git-sources.sh; do
+  for tool in prepare-book.bat prepare-book.command prepare-book.sh estructuras.tsv sync-git-sources.sh student-distrib.py; do
     cmp "$repository_root/Tools/$tool" "$unpacked/Tools/$tool"
   done
   [[ -x $unpacked/Tools/prepare-book.command && ! -e $unpacked/sync-git-sources.sh ]]

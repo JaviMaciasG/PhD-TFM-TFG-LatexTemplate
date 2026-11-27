@@ -3,20 +3,14 @@
 CONFIG_FILE := Config/myconfig.tex
 DEGREES_FILE := Config/degrees.tex
 DEGREE_REGISTRY_TOOL := Config/query-degree-registry.sh
-DEGREE_NAME = $(shell grep -v '%' $(CONFIG_FILE) | grep 'myDegree' | cut -f 3 -d '{' | cut -f 1 -d '}')
-WORK_TYPE = $(shell sh $(DEGREE_REGISTRY_TOOL) work-type "$(DEGREE_NAME)" "$(DEGREES_FILE)")
+PYTHON ?= python3
 
 -include AdminScripts/maintainer.mk
 
-.PHONY: all book anteproyecto paperwork all-documents clean clean-paperwork clean-all-documents sync-git-sources help
+.PHONY: all book anteproyecto paperwork all-documents clean clean-paperwork clean-all-documents \
+        sync-git-sources student-distrib help
 
-all: README.pdf book
-
-README.pdf: README_PANDOC_FLAGS := --shift-heading-level-by=-1
-
-# Omit the Markdown title before shifting headings so YAML keeps its own title.
-README.pdf: %.pdf: %.md %.yaml Book/figures/manual/texstudio-build-and-view-16.png
-	sed '1{/^# /d;}' $< | pandoc $*.yaml - -f markdown -t pdf -o $@ $(README_PANDOC_FLAGS) --metadata lang=es --variable urlcolor=blue --number-sections --table-of-contents --highlight-style kate -V colorlinks -V geometry:"top=2cm, bottom=1.5cm, left=2cm, right=2cm"  --toc-depth=4
+all: book
 
 book:
 	$(MAKE) -C Book
@@ -24,41 +18,60 @@ book:
 anteproyecto:
 	$(MAKE) -C Anteproyecto
 
-paperwork:
-	@case "$(WORK_TYPE)" in \
-		TFG) $(MAKE) -C PapeleoTFG ;; \
-		TFM) $(MAKE) -C PapeleoTFM ;; \
-		PhD) $(MAKE) -C PapeleoPHD ;; \
-		*) echo "ERROR: no maintained paperwork is available for work type '$(WORK_TYPE)' (degree $(DEGREE_NAME))." >&2; exit 1 ;; \
-	esac
+define run-paperwork
+	degree=$$(sed -n 's/^[[:space:]]*\\newcommand{\\myDegree}{\([^}]*\)}.*/\1/p' "$(CONFIG_FILE)") && \
+	work_type=$$(sh "$(DEGREE_REGISTRY_TOOL)" work-type "$$degree" "$(DEGREES_FILE)") || { \
+		printf 'ERROR: unknown degree "%s"; check %s.\n' "$$degree" "$(CONFIG_FILE)" >&2; exit 1; \
+	}; \
+	case "$$work_type" in \
+		TFG) directory=PapeleoTFG ;; \
+		TFM) directory=PapeleoTFM ;; \
+		PhD) directory=PapeleoPHD ;; \
+		*) printf 'ERROR: unknown work type "%s" for %s.\n' "$$work_type" "$$degree" >&2; exit 1 ;; \
+	esac; \
+	if [ ! -f "$$directory/Makefile" ]; then \
+		printf 'Paperwork for %s is not included in this copy (%s/).\n' "$$degree" "$$directory" >&2; \
+		if [ "$(2)" = skip ]; then exit 0; else exit 1; fi; \
+	fi; \
+	$(MAKE) -C "$$directory" $(1)
+endef
 
-all-documents: README.pdf book anteproyecto paperwork
+paperwork:
+	@$(call run-paperwork,,required)
+
+all-documents: book
+	$(MAKE) anteproyecto
+	@$(call run-paperwork,,skip)
 
 clean:
 	$(MAKE) -C Book clean
 
 clean-paperwork:
-	@case "$(WORK_TYPE)" in \
-		TFG) $(MAKE) -C PapeleoTFG clean ;; \
-		TFM) $(MAKE) -C PapeleoTFM clean ;; \
-		PhD) $(MAKE) -C PapeleoPHD clean ;; \
-		*) echo "ERROR: no maintained paperwork is available for work type '$(WORK_TYPE)' (degree $(DEGREE_NAME))." >&2; exit 1 ;; \
-	esac
+	@$(call run-paperwork,clean,required)
 
 clean-all-documents: clean
 	$(MAKE) -C Anteproyecto clean
-	$(MAKE) clean-paperwork
+	@$(call run-paperwork,clean,skip)
 
 sync-git-sources:
 	@bash Tools/sync-git-sources.sh
 
+student-distrib:
+	@"$(PYTHON)" Tools/student-distrib.py
+
 help:
 	@printf '%s\n' \
-		'make                     Generate README.pdf and the main book' \
-		'make book                Generate the main book' \
+		'make / make all / make book  Generate the main book' \
 		'make anteproyecto        Generate the project proposal' \
 		'make paperwork           Generate paperwork matching myDegree' \
-		'make all-documents       Generate README.pdf, book, proposal, and matching paperwork' \
-		'make clean               Clean the default README and book outputs' \
-		'make clean-all-documents Clean all outputs covered by all-documents' \
-		'make sync-git-sources    Stage the sources required to reproduce user documents'
+		'make all-documents       Generate the book, proposal and available paperwork' \
+		'make clean               Clean the book build auxiliaries' \
+		'make clean-paperwork     Clean the paperwork build auxiliaries' \
+		'make clean-all-documents Clean all document build auxiliaries' \
+		'make sync-git-sources    Stage the sources required to reproduce user documents' \
+		'make student-distrib     Save a portable ZIP of the current project (Python 3)' \
+		'make help                List the available targets'
+ifneq ($(MAINTAINER_HELP),)
+	@printf '\n%s\n' 'Template maintenance:'
+	@printf '%s\n' $(MAINTAINER_HELP)
+endif

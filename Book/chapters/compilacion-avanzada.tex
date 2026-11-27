@@ -37,6 +37,8 @@ sudo apt install latexmk
 \section{Compilación mediante el \texttt{Makefile}}
 \label{sec:compilacion-makefile}
 
+Puedes ejecutar \texttt{make} desde la raíz del proyecto o desde \texttt{Book/}. En ambos casos solo se compila el libro. Para ver los objetivos disponibles desde la raíz, ejecuta \texttt{make help}.
+
 Para facilitar la generación del documento incluimos un \texttt{Makefile}. El manual de GNU Make~\cite{make} explica cómo se relacionan sus objetivos, reglas y dependencias. No somos expertos ni en \texttt{make} ni en \LaTeX{}, así que seguramente no sea el mejor \texttt{Makefile} del mundo, pero creemos que cumple su función y puede servir también como ejemplo para adaptar el proceso de compilación a tus necesidades.
 
 El objetivo predeterminado \texttt{all}, ejecutado al invocar \texttt{make} sin argumentos, convierte primero los diagramas y figuras que lo necesiten y utiliza \texttt{latexmk}~\cite{latexmk-manual} para controlar la compilación. Esta herramienta ejecuta \texttt{pdflatex}, Biber y las pasadas adicionales que sean necesarias, y la configuración incluida integra también \texttt{makeglossaries} cuando cambian los acrónimos, los símbolos o un glosario.
@@ -92,6 +94,21 @@ Algunos objetivos del \texttt{Makefile} utilizan herramientas adicionales. Solo 
 
 Si eliges la compilación mediante el \texttt{Makefile}, necesitas \texttt{latexmk} y las herramientas que requiera el contenido de tu documento. El resto solo hace falta cuando utilices la prestación correspondiente y no es necesario para compilar desde un editor que gestione por sí mismo la cadena de construcción.
 
+
+\subsection{Guardar una copia "portable" del proyecto}
+\label{sec:copia-portatil-proyecto}
+
+Si vas a cambiar de ordenador o quieres guardar una copia de seguridad de cómo está tu trabajo ahora mismo, ejecuta este comando desde la raíz del proyecto. Necesitas Python 3.8 o posterior, pero no hace falta tener un repositorio Git ni compilar antes.
+
+\begin{verbatim}
+make student-distrib
+\end{verbatim}
+
+Obtendrás un fichero \texttt{student-project-AAAAMMDD-HHMMSS.zip}. Incluye los ficheros que tienes en el disco, aunque no los hayas añadido a Git o no los uses en la versión actual. Conserva la estructura de carpetas, los diagramas y los PDF que utilices como recursos, como los artículos de una tesis por compendio. No incluye el historial de Git, los auxiliares de compilación, las copias de seguridad anteriores ni los PDF que se reconocen como resultados de la compilación.
+
+Para continuar en otro ordenador, descomprime el ZIP en una carpeta nueva y abre \texttt{Book/book.tex} en tu editor habitual. También puedes ejecutar \texttt{make} desde la raíz de esa copia. Allí necesitarás una instalación de \LaTeX{} y las herramientas que use tu proyecto. Si un fichero está fuera del proyecto, cópialo dentro y usa una ruta relativa antes de crear la copia. El objetivo no sigue enlaces simbólicos y, si encuentra uno, te lo indica sin dejar un ZIP incompleto.
+
+El ZIP puede incluir datos personales, por ejemplo los que hayas escrito en \texttt{Config/myconfig.tex}. Guárdalo en un lugar privado y no lo adjuntes a una incidencia o propuesta de cambio pública.
 
 \section{Generación del documento con control de cambios}
 \label{sec:control-de-cambios}

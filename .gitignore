@@ -563,6 +563,8 @@ pdf_svg_done
 *.rubbercache
 *.tar.gz
 *.tgz
+/student-project-*.zip
+/.student-project-*.tmp
 
 00-README.pdf
 00-DOWNLOAD-GUIDE.pdf

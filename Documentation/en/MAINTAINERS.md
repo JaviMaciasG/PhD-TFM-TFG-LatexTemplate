@@ -28,6 +28,10 @@ The typesetting styles for the main book are defined under `Config/typesetting/`
 
 ## Maintaining the Makefile build layer
 
+The top-level Makefile is shared by full checkouts and student archives. Plain `make` builds the book in either case. Full checkouts, including forks used to prepare a PR, also load `AdminScripts/maintainer.mk` and show a separate maintenance section in `make help`. The local `template.officialRepository` flag only protects Git source synchronization; it is not required to build or test an official distribution locally.
+
+Use `make distrib` to test the official student archives when a PR affects packaging. `make student-distrib` is for a private snapshot of a student's working project, not for attaching files to a public PR.
+
 In `Book`, `Anteproyecto`, and the `Papeleo*` directories, expose only `clean` and `distclean` for cleanup: `clean` removes auxiliary files while preserving PDFs; `distclean` also removes known generated document PDFs. Do not add alternative cleanup target names. The shared helpers supplement dependency-aware cleanup with known auxiliary extensions, including root-level leftovers from renamed documents, and handle PhD sources in subdirectories whose outputs are written in the paperwork root. Keep resource PDFs and PDF-only distributed paperwork guides protected; a guide PDF is removable only when its source is present. Validate changes with `bash AdminScripts/tests/test-document-cleanup.sh`, which runs exclusively in isolated fixtures.
 
 The active document Makefiles include `Config/latex-common.mk`, which defines the supported LaTeX engines and the common `latexmk` build and cleanup commands. The `automake` option of `glossaries` generates acronym and symbol lists; `Config/latexmkrc` retains only extra cleanup extensions. Keep document lists, user-facing group targets, conversion rules and final-output processing in the Makefile belonging to each directory; do not duplicate engine flags or unconditional sequences of LaTeX and Biber passes there.

@@ -121,7 +121,7 @@ Si solo necesitas un formulario, puedes indicar directamente el nombre del PDF, 
 
 El objetivo \texttt{clean} elimina únicamente los ficheros auxiliares de la compilación y conserva los PDF generados. Utiliza \texttt{distclean} cuando también quieras eliminar esos PDF.
 
-Desde la raíz del repositorio puedes ejecutar \texttt{make paperwork} para generar únicamente el conjunto de formularios que corresponde a la titulación seleccionada en \texttt{myconfig.tex}. El objetivo \texttt{make all-documents} añade además el README, el libro principal y el anteproyecto. El objetivo predeterminado de la raíz no cambia y continúa generando únicamente el README y el libro.
+Desde la raíz del proyecto puedes ejecutar \texttt{make paperwork} para generar los formularios que corresponden a la titulación seleccionada en \texttt{myconfig.tex}. Con \texttt{make all-documents} se compilan el libro, el anteproyecto y el papeleo disponible. Si no se incluyen los formularios de la titulación, este último objetivo te avisa y no los compila. Si ejecutas solo \texttt{make}, se compila el libro.
 
 En \texttt{Overleaf} puedes generar cada formulario independiente seleccionando su fichero \texttt{.tex}, de acuerdo con las indicaciones de la sección~\ref{sec:compilacion-overleaf}. Los fragmentos auxiliares no se compilan por separado.
 

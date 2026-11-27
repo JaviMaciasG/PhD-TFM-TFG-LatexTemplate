@@ -19,7 +19,7 @@ project_readme=Documentation/es/README-PROYECTO.md
 [[ -s $project_readme ]] || { echo "ERROR: project README template is missing or empty: $project_readme" >&2; exit 1; }
 student_tools=(
   Tools/prepare-book.bat Tools/prepare-book.command Tools/prepare-book.sh
-  Tools/estructuras.tsv Tools/sync-git-sources.sh
+  Tools/estructuras.tsv Tools/sync-git-sources.sh Tools/student-distrib.py
 )
 registry_query=Config/query-degree-registry.sh
 degree_ids=$(sh "$registry_query" identifiers)
@@ -168,7 +168,7 @@ validate_component() {
 }
 
 echo "Validating the default documents from the staged user distribution..."
-validate_component "Book" Book all_latexmk
+validate_component "Book" .
 validate_component "Anteproyecto" Anteproyecto anteproyecto_latexmk
 validate_component "TFG paperwork" PapeleoTFG
 validate_component "TFM paperwork" PapeleoTFM
