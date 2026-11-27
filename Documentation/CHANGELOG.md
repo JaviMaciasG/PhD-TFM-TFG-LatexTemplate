@@ -2,6 +2,17 @@
 
 This file is generated from tagged Git history with `git-cliff`. Regenerate it with `make -C Documentation changelog`; edit this configuration rather than the generated output.
 
+## [v8.15.0] - 2026-11-27
+
+### Features
+
+- Add portable student project snapshots
+
+
+### Bug Fixes
+
+- Add blank ending when no back cover exists
+
 ## [v8.14.9] - 2026-11-25
 
 ### Features
@@ -12,6 +23,13 @@ This file is generated from tagged Git history with `git-cliff`. Regenerate it w
 ### Bug Fixes
 
 - Margins defined to avoid warning
+
+
+### Maintenance
+
+- Prepare v8.14.9
+
+- Prepare v8.14.9
 
 ## [v8.14.8] - 2026-11-25
 
