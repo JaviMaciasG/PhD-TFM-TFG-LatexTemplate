@@ -205,6 +205,20 @@
   \backmatter                                   % DO NOT TOUCH THIS LINE!
   \ThesisInstitutionalPage{cover/backpage.tex}  % EDIT this file if
                                                 % required, or comment it out
+  % Layout profiles without a back cover end with a blank physical sheet.
+  % The registry stores an empty backpage-file for those profiles.
+  \ifthenelse{\equal{\DegreeRegistryLayoutValue{backpage-file}}{}}
+  {
+    \clearpage
+    \null\thispagestyle{empty}\newpage
+    \null\thispagestyle{empty}\newpage
+    % After the two blank pages, \value{page} is the next page number.
+    % If it is even, the last shipped page was odd, so add one more blank.
+    \ifodd\value{page}\else
+      \null\thispagestyle{empty}\newpage
+    \fi
+  }
+  {}
 }
 {}
 
