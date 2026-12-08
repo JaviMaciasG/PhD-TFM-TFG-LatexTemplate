@@ -5,11 +5,12 @@
 % Created:		Sat Sep 27 2014
 % 
 
-\documentclass[spanish,a4]{beamer}
+\documentclass[a4]{beamer}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 % BEGIN Preamble and configuration section
 % 
+\newcommand{\myConfigDirectory}{../../Config}
 \input{../../Config/preamble-slides.tex}    % DO NOT TOUCH THIS LINE. You can edit
 % the file to modify some default settings
 
@@ -23,7 +24,6 @@
                                   % define your commonly used commands
                                   % (some examples are provided).
 
-\newcommand{\myConfigDirectory}{../../Config}
 \input{../../Config/postamble.tex}   % DO NOT TOUCH THIS LINE. Yes, I know,
                                   % "postamble" is not a valid word... :-)
 
@@ -38,8 +38,14 @@
 \title[Defensa \myWorkType \textemdash \myAuthorFullName]{\myBookTitle}
 
 % Use this for TFCs et al
-\author{\myAuthorFullName}
-\institute{\myResearchGroup \\ \myDepartment \\ \myUniversity}
+\author[\myAuthorFullName]{%
+  \texorpdfstring{%
+    \myAuthorFullName\\[0.75em]
+    {\small\myAdvisedBy\\\myAdvisors}%
+  }{\myAuthorFullName}%
+}
+\institute[\myUniversity]{\texorpdfstring{{\small\textbf{\myDegreefull}}\\\myFullAffiliation}{\myDegreefull, \myUniversity}}
+\date{\ifEnglish{\myThesisdefenseDateEnglish}{\myThesisDefenseDate}}
 
 % Use this for research reports or other document types
 % \author[\myAuthorFullName]{\myAuthorFullName\inst{1} \and \myFirstAdvisorFullName\inst{2}}
@@ -82,7 +88,7 @@
 \begin{frame}
 
   \frametitle{Título de la segunda transparencia}  
-  \framesubtitle{Subtítulo 2ª}  
+  \framesubtitle{Subtítulo 2}
 
   \begin{itemize}
   \item Uno

@@ -535,32 +535,36 @@
   keeppdfinfo %keep info entries
 }
 
-% Added conflicting options of tocloft with subfigure, fixing by adding subfigure option
-%\usepackage[subfigure]{tocloft}
+% Contents/list formatting is specific to book-like classes. Beamer uses its
+% own section and navigation structures and does not define \l@section.
+\makeatletter
+\@ifclassloaded{beamer}{}{%
+  % Added conflicting options of tocloft with subfigure, fixing by adding subfigure option
+  %\usepackage[subfigure]{tocloft}
+  \usepackage{tocloft}
+  \renewcommand{\cftpartfont}{\large\bfseries\scshape}
+  \renewcommand{\cftpartpresnum}{\partname\space}
+  \renewcommand{\cftpartaftersnum}{\quad}
+  \setlength{\cftpartnumwidth}{7em}
+  \setlength{\cftbeforefigskip}{6pt} % Default is around 4pt
 
-\usepackage{tocloft}
-\renewcommand{\cftpartfont}{\large\bfseries\scshape}
-\renewcommand{\cftpartpresnum}{\partname\space}
-\renewcommand{\cftpartaftersnum}{\quad}
-\setlength{\cftpartnumwidth}{7em}
-\setlength{\cftbeforefigskip}{6pt} % Default is around 4pt
-
-
-\ifthenelse{\equal{\myLanguage}{english}}
-{
-  \newlistof{videos}{vdo}{List of videos}
-\newcommand{\videoLink}[2]{%
-  \refstepcounter{videos}%
-  \phantomsection%
-  \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{link to video})}\href{#2}{#1}}
+  \ifthenelse{\equal{\myLanguage}{english}}
+  {
+    \newlistof{videos}{vdo}{List of videos}
+    \newcommand{\videoLink}[2]{%
+      \refstepcounter{videos}%
+      \phantomsection%
+      \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{link to video})}\href{#2}{#1}}
+  }
+  {
+    \newlistof{videos}{vdo}{Índice de vídeos}
+    \newcommand{\videoLink}[2]{%
+      \refstepcounter{videos}%
+      \phantomsection%
+      \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{enlace al vídeo})}\href{#2}{#1}}
+  }
 }
-{
-  \newlistof{videos}{vdo}{Índice de vídeos}
-\newcommand{\videoLink}[2]{%
-  \refstepcounter{videos}%
-  \phantomsection%
-  \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{enlace al vídeo})}\href{#2}{#1}}
-}
+\makeatother
 
 
 % \newcommand{\videoLink}[3]{%

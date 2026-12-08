@@ -30,6 +30,10 @@
 
 % ifthen to allow using language dependent settings
 \usepackage{ifthen}
+% Shared institution styles expect this setting, as in preamble.tex.
+\newcommand{\colorspaceused}{rgb}
+\input{\myConfigDirectory/colors.tex}
+
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc} % Para poder escribir con acentos y ñ.
@@ -38,10 +42,6 @@
 \usepackage{ae}               % Para que todas las fuentes sean Type1, y ninguna Type3.
 \usepackage{lmodern}          % This generates a pdf with searchable
                               % accented characters!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-\usepackage[spanish, english]{babel}
-
-\usepackage{lastpage}
 
 % To position logos in slide header
 \usepackage{textpos}
@@ -410,6 +410,10 @@
   % \setbeamercolor{itemize/enumerate subsubbody}{fg=red,shape=\itshape}
   \setbeamercolor{itemize/enumerate subsubbody}{fg=red}
 
+  % Align each nested item's bullet with the previous level's text start.
+  \setlength{\leftmarginii}{1.125em}
+  \setlength{\leftmarginiii}{1em}
+
   \setbeamercolor{frametitle}{fg=black}
   \setbeamercolor{framesubtitle}{fg=blue}
   \setbeamerfont{framesubtitle}{size=\Large}
@@ -434,26 +438,30 @@
   \setbeamersize{text margin left=0.3cm,text margin right=0.3cm}
 }
 
+% Reserve clear space below the header line instead of vertically centering the
+% expanded author/advisor block against the whole page.
+\setbeamertemplate{title page}{%
+  \vspace*{1.1cm}%
+  \begingroup
+    \centering
+    \usebeamertemplate{title}\par
+    \vskip0.6em
+    \usebeamertemplate{author}\par
+    \usebeamertemplate{institute}\par
+    \vskip0.5em
+    \usebeamertemplate{date}\par
+  \endgroup
+}
+
 \addtobeamertemplate{title page}{}{%
   \toplinetitlepage
 
-  \begin{textblock*}{100mm}(0.05cm,-7.9cm)
+  \begin{textblock*}{100mm}(0.05cm,-8.6cm)
     \includegraphics[height=1cm]{uah/logoUAHazul.jpg}
   \end{textblock*}
   
-  \begin{textblock*}{100mm}(11.3cm,-7.9cm)
+  \begin{textblock*}{100mm}(11.3cm,-8.6cm)
     \includegraphics[height=1.cm]{uah/Logo_depeca_azul.jpg}
-  \end{textblock*}
-
-  \begin{textblock*}{\paperwidth}(-0.5cm,0.45cm)
-    \begin{flushright}
-      \raisebox{-.15\height}{}\tiny\myDegreefull
-    \end{flushright}
-  \end{textblock*}
-
-  \begin{textblock*}{\textwidth}(0cm,0.86cm)
-%    \raisebox{-.15\height}{\includegraphics[height=0.2cm]{shared/logogeintra+pcr.png}} Proyecto Spaces \textemdash~UPM+UAH
-    \raisebox{-.15\height}{}\tiny Defensa~\myWorkType{} %\thepage/\pageref{Lastpage}
   \end{textblock*}
 
   \tikz[remember picture,overlay] {%
@@ -477,7 +485,7 @@
     \raisebox{-.15\height}{}Defensa \myWorkType{}~\textemdash~\myAuthorFullName %\thepage/\pageref{Lastpage}
   \end{textblock*}
 
-  \begin{textblock*}{\textwidth}(-0.3cm,-0.7cm)
+  \begin{textblock*}{\textwidth}(-0.3cm,-0.55cm)
     \begin{flushright}
       \tiny\thepage/\pageref{lastPage}
     \end{flushright}
@@ -489,8 +497,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % To allow bold + tt (from https://tex.stackexchange.com/questions/215482/how-do-i-get-texttt-with-bold-face-in-latex)
 \usepackage{bold-extra}
+\usepackage{mfirstuc}
+\usepackage{xstring}
 
-\input{../Config/config-bibbackend.tex}
+% Slides are compiled from Book/slides, so their bibliography files are one
+% directory above the current working directory.
+\newcommand{\myreferencespath}{../}
+\newcommand{\myBibliographyFilesPath}{../biblio/bibliofiles.tex}
+\input{\myConfigDirectory/config-bibbackend.tex}
 
 
 %%% Local Variables:
