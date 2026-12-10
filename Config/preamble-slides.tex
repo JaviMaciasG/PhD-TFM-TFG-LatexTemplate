@@ -43,6 +43,28 @@
 \usepackage{lmodern}          % This generates a pdf with searchable
                               % accented characters!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+% Scale the same Latin Modern Sans design at every slide body size.
+\newcommand{\slidesDeclareBodyFont}[2]{%
+  \DeclareFontFamily{#1}{slideslmss}{}%
+  \DeclareFontShape{#1}{slideslmss}{m}{n}{<-> #2-lmss10}{}%
+  \DeclareFontShape{#1}{slideslmss}{m}{sl}{<-> #2-lmsso10}{}%
+  \DeclareFontShape{#1}{slideslmss}{m}{it}{<-> ssub*slideslmss/m/sl}{}%
+  \DeclareFontShape{#1}{slideslmss}{bx}{n}{<-> #2-lmssbx10}{}%
+  \DeclareFontShape{#1}{slideslmss}{bx}{sl}{<-> #2-lmssbo10}{}%
+  \DeclareFontShape{#1}{slideslmss}{bx}{it}{<-> ssub*slideslmss/bx/sl}{}%
+}
+\slidesDeclareBodyFont{T1}{ec}
+\slidesDeclareBodyFont{OT1}{rm}
+\slidesDeclareBodyFont{TS1}{ts1}
+
+% Beamer boxes the frame body inside this group, then renders the frame title
+% and footer outside it. The cover explicitly restores the original family.
+\AddToHook{env/beamer@framepauses/begin}{%
+  \let\slidesOriginalSansFamily\sfdefault
+  \renewcommand{\sfdefault}{slideslmss}%
+  \sffamily
+}
+
 % To position logos in slide header
 \usepackage{textpos}
 
@@ -454,6 +476,8 @@
       {\includegraphics[height=1cm]{uah/Logo_depeca_azul.jpg}};
     \node[inner sep=0pt] at ($(cover-top-rule)!0.5!(cover-bottom-rule)$) {%
       \begin{minipage}{\textwidth}
+        \let\sfdefault\slidesOriginalSansFamily
+        \sffamily
         \normalsize
         \centering
         \usebeamertemplate{title}\par
