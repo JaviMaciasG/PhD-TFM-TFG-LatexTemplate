@@ -99,6 +99,7 @@
 
 % To draw decoration in slides
 \usepackage{tikz}
+\usetikzlibrary{calc}
 \newcommand{\topline}{%
   \tikz[remember picture,overlay] {%
     \filldraw[fill=red,draw=red] ([xshift=0.3cm,yshift=-1.3cm]current page.north west) rectangle ([xshift=0.6\paperwidth,yshift=-1.4cm]current page.north west);
@@ -108,13 +109,6 @@
   \tikz[remember picture,overlay] {%
     \draw[red,thick] ([xshift=0.3cm,yshift=0.35cm]current page.south west) -- ([xshift=0.985\paperwidth,yshift=0.35cm]current page.south west);}
 }
-
-\newcommand{\toplinetitlepage}{%
-  \tikz[remember picture,overlay] {%
-    \filldraw[fill=red,draw=red] ([xshift=0.3cm,yshift=-1.3cm]current page.north west) rectangle ([xshift=0.985\paperwidth,yshift=-1.4cm]current page.north west);
-  }
-}
-
 
 \usepackage{geometry}
 % % \geometry{paperwidth=210mm,paperheight=297mm}
@@ -397,15 +391,18 @@
   \setbeamertemplate{frametitle}{\Large\insertframetitle\\\large\textcolor{blue}{\insertframesubtitle}}
 
   \setbeamercolor{item}{fg=red} % color of bullets
-  \setbeamertemplate{itemize item}{$\bm{\Box}$}
+  \newcommand{\slidesCenteredMathMarker}[1]{%
+    \raisebox{.18ex}{\ensuremath{\vcenter{\hbox{$#1$}}}}%
+  }
+  \setbeamertemplate{itemize item}{\slidesCenteredMathMarker{\bm{\Box}}}
   \setbeamercolor{itemize/enumerate body}{fg=black}
 
-  \setbeamertemplate{itemize subitem}{\scriptsize$\blacksquare$}
+  \setbeamertemplate{itemize subitem}{\slidesCenteredMathMarker{\blacksquare}}
   % Fix compilation error in modern latex the shape key does not exists
   % \setbeamercolor{itemize/enumerate subbody}{fg=blue,shape=\itshape}
   \setbeamercolor{itemize/enumerate subbody}{fg=blue}
 
-  \setbeamertemplate{itemize subsubitem}{\tiny$\Box$}
+  \setbeamertemplate{itemize subsubitem}{\slidesCenteredMathMarker{\Box}}
   % Fix compilation error in modern latex the shape key does not exists
   % \setbeamercolor{itemize/enumerate subsubbody}{fg=red,shape=\itshape}
   \setbeamercolor{itemize/enumerate subsubbody}{fg=red}
@@ -438,40 +435,156 @@
   \setbeamersize{text margin left=0.3cm,text margin right=0.3cm}
 }
 
-% Reserve clear space below the header line instead of vertically centering the
-% expanded author/advisor block against the whole page.
+% Center the entire text block between the rules, regardless of title length.
 \setbeamertemplate{title page}{%
-  \vspace*{1.1cm}%
-  \begingroup
-    \centering
-    \usebeamertemplate{title}\par
-    \vskip0.6em
-    \usebeamertemplate{author}\par
-    \usebeamertemplate{institute}\par
-    \vskip0.5em
-    \usebeamertemplate{date}\par
-  \endgroup
+  \tikz[remember picture,overlay]{%
+    \coordinate (cover-top-rule) at ([yshift=-1.4cm]current page.north);
+    \coordinate (cover-bottom-rule) at ([yshift=0.35cm]current page.south);
+    \filldraw[fill=red,draw=red]
+      ([xshift=0.3cm,yshift=-1.3cm]current page.north west)
+      rectangle ([xshift=-0.015\paperwidth]current page.east |- cover-top-rule);
+    \draw[red,thick]
+      ([xshift=0.3cm]current page.west |- cover-bottom-rule)
+      -- ([xshift=-0.015\paperwidth]current page.east |- cover-bottom-rule);
+    \node[anchor=north west,inner sep=0pt]
+      at ([xshift=0.35cm,yshift=-0.17cm]current page.north west)
+      {\includegraphics[height=1cm]{uah/logoUAHazul.jpg}};
+    \node[anchor=north east,inner sep=0pt]
+      at ([xshift=-0.4cm,yshift=-0.17cm]current page.north east)
+      {\includegraphics[height=1cm]{uah/Logo_depeca_azul.jpg}};
+    \node[inner sep=0pt] at ($(cover-top-rule)!0.5!(cover-bottom-rule)$) {%
+      \begin{minipage}{\textwidth}
+        \normalsize
+        \centering
+        \usebeamertemplate{title}\par
+        \vskip0.1em
+        \usebeamertemplate{author}\par
+        \usebeamertemplate{institute}\par
+        \vskip0.1em
+        \usebeamertemplate{date}\par
+      \end{minipage}%
+    };
+  }%
 }
 
-\addtobeamertemplate{title page}{}{%
-  \toplinetitlepage
-
-  \begin{textblock*}{100mm}(0.05cm,-8.6cm)
-    \includegraphics[height=1cm]{uah/logoUAHazul.jpg}
-  \end{textblock*}
-  
-  \begin{textblock*}{100mm}(11.3cm,-8.6cm)
-    \includegraphics[height=1.cm]{uah/Logo_depeca_azul.jpg}
-  \end{textblock*}
-
-  \tikz[remember picture,overlay] {%
-    \draw[red,thick] ([xshift=0.3cm,yshift=0.35cm]current page.south west) -- ([xshift=0.985\paperwidth,yshift=0.35cm]current page.south west);}
-
-  % \begin{textblock*}{100mm}(0cm,-0.6cm)
-  %   \includegraphics[height=1.06cm]{shared/multilogo-SPACES.png}
-  % \end{textblock*}
+% Set the body font size for slides without changing their titles or footer.
+% Nested-list levels step down one size at each level.
+\makeatletter
+\newcommand{\slides@updateNestedListMargins}{%
+  % Reserve exactly enough room for each marker and the label separation.
+  % This keeps the marker's left edge aligned with the previous level's text,
+  % even when the per-slide content size changes.
+  \settowidth{\leftmarginii}{%
+    \usebeamerfont*{itemize subitem}%
+    \slidesCenteredMathMarker{\blacksquare}%
+  }%
+  \addtolength{\leftmarginii}{\labelsep}%
+  \settowidth{\leftmarginiii}{%
+    \usebeamerfont*{itemize subsubitem}%
+    \slidesCenteredMathMarker{\Box}%
+  }%
+  \addtolength{\leftmarginiii}{\labelsep}%
 }
-
+\newcommand{\slides@content@small}{%
+  \small
+  \setbeamerfont{itemize item}{size=\small}%
+  \setbeamerfont{itemize subitem}{size=\footnotesize}%
+  \setbeamerfont{itemize subsubitem}{size=\scriptsize}%
+  \setbeamerfont{enumerate item}{size=\small}%
+  \setbeamerfont{enumerate subitem}{size=\footnotesize}%
+  \setbeamerfont{enumerate subsubitem}{size=\scriptsize}%
+  \setbeamerfont{itemize/enumerate body}{size=\small}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\footnotesize}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\scriptsize}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@normalsize}{%
+  \normalsize
+  \setbeamerfont{itemize item}{size=\normalsize}%
+  \setbeamerfont{itemize subitem}{size=\small}%
+  \setbeamerfont{itemize subsubitem}{size=\footnotesize}%
+  \setbeamerfont{enumerate item}{size=\normalsize}%
+  \setbeamerfont{enumerate subitem}{size=\small}%
+  \setbeamerfont{enumerate subsubitem}{size=\footnotesize}%
+  \setbeamerfont{itemize/enumerate body}{size=\normalsize}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\small}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\footnotesize}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@large}{%
+  \large
+  \setbeamerfont{itemize item}{size=\large}%
+  \setbeamerfont{itemize subitem}{size=\normalsize}%
+  \setbeamerfont{itemize subsubitem}{size=\small}%
+  \setbeamerfont{enumerate item}{size=\large}%
+  \setbeamerfont{enumerate subitem}{size=\normalsize}%
+  \setbeamerfont{enumerate subsubitem}{size=\small}%
+  \setbeamerfont{itemize/enumerate body}{size=\large}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\normalsize}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\small}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@Large}{%
+  \Large
+  \setbeamerfont{itemize item}{size=\Large}%
+  \setbeamerfont{itemize subitem}{size=\large}%
+  \setbeamerfont{itemize subsubitem}{size=\normalsize}%
+  \setbeamerfont{enumerate item}{size=\Large}%
+  \setbeamerfont{enumerate subitem}{size=\large}%
+  \setbeamerfont{enumerate subsubitem}{size=\normalsize}%
+  \setbeamerfont{itemize/enumerate body}{size=\Large}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\large}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@LARGE}{%
+  \LARGE
+  \setbeamerfont{itemize item}{size=\LARGE}%
+  \setbeamerfont{itemize subitem}{size=\Large}%
+  \setbeamerfont{itemize subsubitem}{size=\large}%
+  \setbeamerfont{enumerate item}{size=\LARGE}%
+  \setbeamerfont{enumerate subitem}{size=\Large}%
+  \setbeamerfont{enumerate subsubitem}{size=\large}%
+  \setbeamerfont{itemize/enumerate body}{size=\LARGE}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\Large}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\large}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@huge}{%
+  \huge
+  \setbeamerfont{itemize item}{size=\huge}%
+  \setbeamerfont{itemize subitem}{size=\LARGE}%
+  \setbeamerfont{itemize subsubitem}{size=\Large}%
+  \setbeamerfont{enumerate item}{size=\huge}%
+  \setbeamerfont{enumerate subitem}{size=\LARGE}%
+  \setbeamerfont{enumerate subsubitem}{size=\Large}%
+  \setbeamerfont{itemize/enumerate body}{size=\huge}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\LARGE}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\Large}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\slides@content@Huge}{%
+  \Huge
+  \setbeamerfont{itemize item}{size=\Huge}%
+  \setbeamerfont{itemize subitem}{size=\huge}%
+  \setbeamerfont{itemize subsubitem}{size=\LARGE}%
+  \setbeamerfont{enumerate item}{size=\Huge}%
+  \setbeamerfont{enumerate subitem}{size=\huge}%
+  \setbeamerfont{enumerate subsubitem}{size=\LARGE}%
+  \setbeamerfont{itemize/enumerate body}{size=\Huge}%
+  \setbeamerfont{itemize/enumerate subbody}{size=\huge}%
+  \setbeamerfont{itemize/enumerate subsubbody}{size=\LARGE}%
+  \slides@updateNestedListMargins
+}
+\newcommand{\setSlidesContentSize}[1]{%
+  \@ifundefined{slides@content@#1}{%
+    \PackageError{slides}{Unknown content size '#1'}%
+      {Choose small, normalsize, large, Large, LARGE, huge, or Huge.}%
+  }{%
+    \csname slides@content@#1\endcsname
+  }%
+}
+\makeatother
 
 \addtobeamertemplate{frametitle}{}{%
   \begin{textblock*}{100mm}(0.965\textwidth,-1cm)

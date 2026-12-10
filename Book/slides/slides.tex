@@ -5,7 +5,7 @@
 % Created:		Sat Sep 27 2014
 % 
 
-\documentclass[a4]{beamer}
+\documentclass[aspectratio=169]{beamer}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 % BEGIN Preamble and configuration section
@@ -47,6 +47,9 @@
 \institute[\myUniversity]{\texorpdfstring{{\small\textbf{\myDegreefull}}\\\myFullAffiliation}{\myDegreefull, \myUniversity}}
 \date{\ifEnglish{\myThesisdefenseDateEnglish}{\myThesisDefenseDate}}
 
+% Presentation-wide content size: small, normalsize, large, Large, LARGE, huge, or Huge.
+\setSlidesContentSize{Large}
+
 % Use this for research reports or other document types
 % \author[\myAuthorFullName]{\myAuthorFullName\inst{1} \and \myFirstAdvisorFullName\inst{2}}
 % \institute[Alcalá and Politécnica de Madrid]{\inst{1}Department of Electronics \\ Universidad de Alcalá \and \inst{2}Department of Artificial Intelligence \\ Universidad Politécnica de Madrid}
@@ -65,9 +68,12 @@
 %\maketitle
 
 \begin{frame}
-  
-  \frametitle{Título tal largo, sin pasarnos}  
+
+  \frametitle{Título tal largo, sin pasarnos, size small}
   \framesubtitle{Subtítulo}  
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{small}
   
   \begin{itemize}
   \item Nivel 1, item 1
@@ -81,6 +87,124 @@
     \item Nivel 2, item 2
     \end{itemize}
     
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+
+  \frametitle{Título tal largo, sin pasarnos, size normalsize}
+  \framesubtitle{Subtítulo}
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{normalsize}
+
+  \begin{itemize}
+  \item Nivel 1, item 1
+  \item Nivel 1, item 2
+    \begin{itemize}
+    \item Nivel 2, item 1
+      \begin{itemize}
+      \item Nivel 3, item 1
+      \item Nivel 3, item 2
+      \end{itemize}
+    \item Nivel 2, item 2
+    \end{itemize}
+
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+
+  \frametitle{Título tal largo, sin pasarnos, size large}
+  \framesubtitle{Subtítulo}
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{large}
+
+  \begin{itemize}
+  \item Nivel 1, item 1
+  \item Nivel 1, item 2
+    \begin{itemize}
+    \item Nivel 2, item 1
+      \begin{itemize}
+      \item Nivel 3, item 1
+      \item Nivel 3, item 2
+      \end{itemize}
+    \item Nivel 2, item 2
+    \end{itemize}
+
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+
+  \frametitle{Título tal largo, sin pasarnos, size Large}
+  \framesubtitle{Subtítulo}
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{Large}
+
+  \begin{itemize}
+  \item Nivel 1, item 1
+  \item Nivel 1, item 2
+    \begin{itemize}
+    \item Nivel 2, item 1
+      \begin{itemize}
+      \item Nivel 3, item 1
+      \item Nivel 3, item 2
+      \end{itemize}
+    \item Nivel 2, item 2
+    \end{itemize}
+
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+
+  \frametitle{Título tal largo, sin pasarnos, size huge}
+  \framesubtitle{Subtítulo}
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{huge}
+
+  \begin{itemize}
+  \item Nivel 1, item 1
+  \item Nivel 1, item 2
+    \begin{itemize}
+    \item Nivel 2, item 1
+      \begin{itemize}
+      \item Nivel 3, item 1
+      \item Nivel 3, item 2
+      \end{itemize}
+    \item Nivel 2, item 2
+    \end{itemize}
+
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+
+  \frametitle{Título tal largo, sin pasarnos, size Huge}
+  \framesubtitle{Subtítulo}
+
+  % Per-slide override: small, normalsize, large, Large, LARGE, huge, or Huge.
+  \setSlidesContentSize{Huge}
+
+  \begin{itemize}
+  \item Nivel 1, item 1
+  \item Nivel 1, item 2
+    \begin{itemize}
+    \item Nivel 2, item 1
+      \begin{itemize}
+      \item Nivel 3, item 1
+      \item Nivel 3, item 2
+      \end{itemize}
+    \item Nivel 2, item 2
+    \end{itemize}
+
   \end{itemize}
 \end{frame}
 
