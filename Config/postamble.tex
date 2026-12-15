@@ -565,17 +565,23 @@
 \def\template@videoQR@margin{\template@videoQR@none\let\template@marginQR\@firstoftwo}
 \def\template@videoQR@list{\template@videoQR@none\let\template@listQR\@firstoftwo}
 \def\template@videoQR@both{\template@videoQR@margin\let\template@listQR\@firstoftwo}
-\newcommand{\template@videoQRWarning}{%
-  \PackageWarningNoLine{template-video}{Video QR omitted: qrcode.sty not found. The text link still works}%
-  \global\let\template@videoQRWarning\relax}
+\newcommand{\template@qrWarning}{%
+  \PackageWarningNoLine{template-qr}{QR omitted: qrcode.sty not found. The text link still works}%
+  \global\let\template@qrWarning\relax}
 
-\newcommand{\template@videoCode}[2]{%
+\newcommand{\template@qrCode}[2]{%
   % Scale the complete code, including its white quiet zone.
   \resizebox{#1}{!}{\begingroup\setlength{\fboxsep}{0pt}%
     \colorbox{white}{\color{black}\qrcode*[padding]{#2}}\endgroup}}
-\newcommand{\template@videoMarginQR}[1]{%
+\newcommand{\template@placeMarginQR}[1]{%
   \leavevmode
-  \marginpar{\centering\template@videoCode{\marginparwidth}{#1}\par}}
+  \marginpar{\centering\template@qrCode{\marginparwidth}{#1}\par}}
+\newcommand{\template@linkMarginQR}[1]{%
+  \ifdefined\qrcode
+    \hyper@normalise\template@placeMarginQR{#1}%
+  \else
+    \template@qrWarning
+  \fi}
 \newcommand{\template@plainVideoEntry}[2]{%
   \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}%
     #1 (\href{#2}{\template@videoLinkLabel})}}
@@ -594,14 +600,27 @@
     \begin{minipage}[c]{\dimexpr\linewidth-2.4cm-0.6em\relax}%
       \l@videos{\template@entryText}{\template@entryPage}%
     \end{minipage}\hfill
-    \template@videoCode{2.4cm}{\template@videoURL}%
+    \template@qrCode{2.4cm}{\template@videoURL}%
     \par\addvspace{\smallskipamount}%
   \else
     \l@videos{\template@entryText}{\template@entryPage}%
   \fi
   \endgroup}
 
+\define@key{templateurl}{qr}{%
+  \ifstrequal{#1}{margin}{\let\template@marginQR\@firstoftwo}{%
+    \ifstrequal{#1}{none}{\let\template@marginQR\@secondoftwo}{%
+      \PackageError{template-url}{Unknown URL QR mode '#1'}%
+        {Use qr=none or qr=margin.}}}}
+
 \@ifclassloaded{beamer}{}{%
+  \NewDocumentCommand{\urlLink}{O{} m m}{%
+    \begingroup
+    \let\template@marginQR\@secondoftwo
+    \setkeys{templateurl}{#1}%
+    \template@marginQR{\template@linkMarginQR{#3}}{}%
+    \href{#3}{#2}%
+    \endgroup}%
   \NewDocumentCommand{\videoLink}{O{} m m}{%
     \refstepcounter{videos}%
     \phantomsection
@@ -610,13 +629,13 @@
     \setkeys{templatevideo}{#1}%
     \ifdefstring{\myIncludeListOfVideos}{false}{\let\template@listQR\@secondoftwo}{}%
     \ifdefined\qrcode\else
-      \template@marginQR{\template@videoQRWarning}{\template@listQR{\template@videoQRWarning}{}}%
+      \template@marginQR{\template@qrWarning}{\template@listQR{\template@qrWarning}{}}%
       \template@videoQR@none
     \fi
     \template@listQR
       {\hyper@normalise\template@videoListQR{#3}{#2}}
       {\template@plainVideoEntry{#2}{#3}}%
-    \template@marginQR{\hyper@normalise\template@videoMarginQR{#3}}{}%
+    \template@marginQR{\template@linkMarginQR{#3}}{}%
     \href{#3}{#2}%
     \endgroup}%
 }

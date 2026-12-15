@@ -160,6 +160,11 @@
     rmargin=2.5cm,
     marginparwidth=2cm,
     marginparsep=0.2cm}
+% A padded margin QR fits within the 25 mm book margin with 1.5 mm
+% on either side of the margin box. Keep the text block unchanged.
+\makeatletter
+\@ifclassloaded{book}{\geometry{marginparwidth=22mm,marginparsep=1.5mm}}{}
+\makeatother
 
 \usepackage{setspace}
 

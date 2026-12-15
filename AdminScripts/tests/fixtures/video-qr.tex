@@ -1,0 +1,48 @@
+\documentclass[openright]{book}
+\input{../Config/preamble.tex}
+\input{../Config/myconfig.tex}
+\providecommand{\TestStyle}{standard}
+\providecommand{\TestLanguage}{spanish}
+\providecommand{\TestVideoList}{true}
+\renewcommand{\myTypesettingStyle}{\TestStyle}
+\renewcommand{\myLanguage}{\TestLanguage}
+\edef\myIncludeListOfVideos{\TestVideoList}
+\ifdefined\TestMissingQR
+  \let\TestOriginalIfFileExists\IfFileExists
+  \renewcommand{\IfFileExists}[3]{%
+    \ifstrequal{#1}{qrcode.sty}{#3}{\TestOriginalIfFileExists{#1}{#2}{#3}}}
+\fi
+\input{../Config/postamble.tex}
+\makeglossaries
+\ifdefined\TestMissingQR
+  \let\IfFileExists\TestOriginalIfFileExists
+\fi
+\input{../Config/typesetting/typesetting.tex}
+\begin{document}
+\frontmatter
+\ifdefstring{\TestVideoList}{true}{\input{cover/list-of-videos.tex}}{}
+\mainmatter
+\chapter{QR fixture}
+\ifdefined\TestInvalidQR
+  \videoLink[qr=wrong]{Invalid mode}{https://example.org/invalid}.
+\fi
+\ifdefined\TestInvalidURLQR
+  \urlLink[qr=list]{Not a video}{https://example.org/invalid}.
+\fi
+Unchanged \videoLink{Plain video}{https://example.org/plain}.
+Explicit \videoLink[qr=none]{No code}{https://example.org/none}.
+Ordinary \urlLink{Plain URL}{https://example.org/documentation}.
+Explicit \urlLink[qr=none]{No URL code}{https://example.org/downloads}.
+
+Margin only \videoLink[qr=margin]{QR on the odd page}{https://youtu.be/9xXuasS8B3M}.
+Margin and list \videoLink[qr=both]{A deliberately long title to exercise line wrapping while leaving room for the video QR code}{https://example.org/long_path?first=a\%20b&second=c\%2Fd\#chapter}.
+
+URL QR \urlLink[qr=margin]{Documentation on the odd page}{https://example.org/docs?search=a\%20b&lang=en\#guide}.
+
+\newpage
+List only \videoLink[qr=list]{QR in the list}{https://example.org/list}.
+
+Margin only \videoLink[qr=margin]{QR on the even page}{https://example.org/even}.
+
+URL QR \urlLink[qr=margin]{Documentation on the even page}{https://example.org/docs/even}.
+\end{document}
