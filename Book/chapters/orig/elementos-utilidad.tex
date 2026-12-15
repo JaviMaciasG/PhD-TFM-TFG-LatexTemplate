@@ -130,13 +130,16 @@ Las definiciones permanecen disponibles aunque ocultes sus listas. Utiliza \text
 
 En marzo de 2023 recibimos una pregunta sobre la posibilidad de incluir enlaces a vídeos en el documento y generar automáticamente un listado similar al de tablas, figuras o algoritmos. La orden \texttt{\textbackslash{}videoLink} se define en \texttt{Config/postamble.tex} y su listado se genera desde \texttt{cover/list-of-videos.tex}.
 
-Puedes añadir un enlace mediante una orden como:
-
-\begin{verbatim}
-\videoLink{Título descriptivo del vídeo}{https://example.org/video}
-\end{verbatim}
+Puedes añadir un enlace mediante una orden como \\
+\verb|\videoLink{Título descriptivo del vídeo}{https://example.org/video}|.
 
 Para usarlo, basta con que incluyas elementos similares a \videoLink{Introducción al Laboratorio de Circuitos Electrónicos (I)}{https://www.youtube.com/watch?v=U1P2ZP0f8KM} o \videoLink{Introducción al Laboratorio de Circuitos Electrónicos (V)}{https://www.youtube.com/watch?v=nPsxMqKRGx0}. La orden incorpora el enlace al texto y registra la entrada en el listado de vídeos. Para mostrar ese listado, asigna el valor \texttt{true} a \texttt{\textbackslash{}myIncludeListOfVideos} en \texttt{Config/myconfig.tex}.
+
+También puedes añadir un código QR para que el vídeo pueda abrirse desde una copia impresa (leyendo en pantalla ya tienes acceso a la URL directamente), usando comandos como \verb|\videoLink[qr=margin]{Motivación}{https://youtu.be/9xXuasS8B3M}|.
+
+Puedes ver un ejemplo con este vídeo de \videoLink[qr=margin]{Motivación sobre amplificadores realimentados}{https://youtu.be/9xXuasS8B3M}, que usa \texttt{qr=margin} para colocarlo en el margen exterior junto al enlace, \texttt{qr=list} para mostrarlo sólo en el índice de vídeos o \texttt{qr=both} para incluirlo en los dos sitios (yo no lo usaré aquí porque no me gusta cómo queda en el índice, pero te lo cuento para que puedas contemplar esa posibilidad). Si omites la opción o escribes \texttt{qr=none}, sólo obtendrás el enlace de texto. Si el índice está desactivado, no aparecerá el QR en el índice.
+
+\LaTeX{} puede desplazar un QR en el margen para dejar sitio a otras notas cercanas. Para enlaces en tablas, pies de figura o recuadros, usa \texttt{qr=list}. Si tu instalación no encuentra el paquete \texttt{qrcode}, la compilación conserva el enlace de texto y avisa cuando no puede mostrar un QR solicitado.
 
 Lo importante no es tanto que sea un listado de vídeos, sino que este ejemplo muestra cómo se pueden integrar listados de elementos adicionales que sean a su vez enlaces y configurar la generación del índice para crear enlaces visitables desde el propio índice, además de su indexación convencional.
 

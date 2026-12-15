@@ -548,31 +548,79 @@
   \setlength{\cftpartnumwidth}{7em}
   \setlength{\cftbeforefigskip}{6pt} % Default is around 4pt
 
-  \ifthenelse{\equal{\myLanguage}{english}}
-  {
-    \newlistof{videos}{vdo}{List of videos}
-    \newcommand{\videoLink}[2]{%
-      \refstepcounter{videos}%
-      \phantomsection%
-      \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{link to video})}\href{#2}{#1}}
-  }
-  {
-    \newlistof{videos}{vdo}{Índice de vídeos}
-    \newcommand{\videoLink}[2]{%
-      \refstepcounter{videos}%
-      \phantomsection%
-      \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (\href{#2}{enlace al vídeo})}\href{#2}{#1}}
-  }
+  \ifEnglish
+    {\newlistof{videos}{vdo}{List of videos}%
+     \newcommand{\template@videoLinkLabel}{link to video}}
+    {\newlistof{videos}{vdo}{Índice de vídeos}%
+     \newcommand{\template@videoLinkLabel}{enlace al vídeo}}
+  \IfFileExists{qrcode.sty}{\RequirePackage{qrcode}}{}
+}
+
+\define@key{templatevideo}{qr}{%
+  \@ifundefined{template@videoQR@#1}{%
+    \PackageError{template-video}{Unknown video QR mode '#1'}%
+      {Use qr=none, qr=margin, qr=list, or qr=both.}%
+  }{\@nameuse{template@videoQR@#1}}}
+\def\template@videoQR@none{\let\template@marginQR\@secondoftwo\let\template@listQR\@secondoftwo}
+\def\template@videoQR@margin{\template@videoQR@none\let\template@marginQR\@firstoftwo}
+\def\template@videoQR@list{\template@videoQR@none\let\template@listQR\@firstoftwo}
+\def\template@videoQR@both{\template@videoQR@margin\let\template@listQR\@firstoftwo}
+\newcommand{\template@videoQRWarning}{%
+  \PackageWarningNoLine{template-video}{Video QR omitted: qrcode.sty not found. The text link still works}%
+  \global\let\template@videoQRWarning\relax}
+
+\newcommand{\template@videoCode}[2]{%
+  % Scale the complete code, including its white quiet zone.
+  \resizebox{#1}{!}{\begingroup\setlength{\fboxsep}{0pt}%
+    \colorbox{white}{\color{black}\qrcode*[padding]{#2}}\endgroup}}
+\newcommand{\template@videoMarginQR}[1]{%
+  \leavevmode
+  \marginpar{\centering\template@videoCode{\marginparwidth}{#1}\par}}
+\newcommand{\template@plainVideoEntry}[2]{%
+  \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}%
+    #1 (\href{#2}{\template@videoLinkLabel})}}
+\newcommand{\template@videoListQR}[2]{%
+  % Normalize URL escapes as hyperref does, then write only safe hex digits.
+  \addtocontents{vdo}{\protect\TemplateVideoQRListEntry
+    {\thechapter.\thevideos}{#2}{\pdf@escapehex{#1}}{\thepage}{\@currentHref}}}
+\newcommand{\TemplateVideoQRListEntry}[5]{%
+  \begingroup
+  \edef\template@videoURL{\pdf@unescapehex{#3}}%
+  \def\template@entryText{\numberline{#1}#2 (\href{\template@videoURL}{\template@videoLinkLabel})}%
+  \def\template@entryPage{\hyperlink{#5}{#4}}%
+  \ifdefined\qrcode
+    \par\addvspace{\smallskipamount}%
+    \noindent
+    \begin{minipage}[c]{\dimexpr\linewidth-2.4cm-0.6em\relax}%
+      \l@videos{\template@entryText}{\template@entryPage}%
+    \end{minipage}\hfill
+    \template@videoCode{2.4cm}{\template@videoURL}%
+    \par\addvspace{\smallskipamount}%
+  \else
+    \l@videos{\template@entryText}{\template@entryPage}%
+  \fi
+  \endgroup}
+
+\@ifclassloaded{beamer}{}{%
+  \NewDocumentCommand{\videoLink}{O{} m m}{%
+    \refstepcounter{videos}%
+    \phantomsection
+    \begingroup
+    \template@videoQR@none
+    \setkeys{templatevideo}{#1}%
+    \ifdefstring{\myIncludeListOfVideos}{false}{\let\template@listQR\@secondoftwo}{}%
+    \ifdefined\qrcode\else
+      \template@marginQR{\template@videoQRWarning}{\template@listQR{\template@videoQRWarning}{}}%
+      \template@videoQR@none
+    \fi
+    \template@listQR
+      {\hyper@normalise\template@videoListQR{#3}{#2}}
+      {\template@plainVideoEntry{#2}{#3}}%
+    \template@marginQR{\hyper@normalise\template@videoMarginQR{#3}}{}%
+    \href{#3}{#2}%
+    \endgroup}%
 }
 \makeatother
-
-
-% \newcommand{\videoLink}[3]{%
-% \refstepcounter{videos}%
-% \phantomsection%
-% \addcontentsline{vdo}{videos}{\protect\numberline{\thechapter.\thevideos}#1 (#3)}%
-% \href{#2}{#1}%
-% }
 % END Definition of the pdf document information data
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
 
