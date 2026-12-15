@@ -38,6 +38,7 @@ commit_parsers = [
     { message = "^feat\\(config-editor\\): add a cross-platform LaTeX configuration editor", skip = true },
     { message = "^fix\\(configeditor\\): fixed windows package building$", skip = true },
     { message = "^build\\(packaging\\): default Windows bundles to external VC\\+\\+ runtime", skip = true },
+    { message = "^chore\\(release\\): prepare v8\\.(15|16)\\.0(?:\\r?\\n|$)", skip = true },
     { message = "(?i)^(feat|fea|fix|docs?|style|refactor|perf|test|build|ci|chore)(\\([^)]*\\))?!:", group = "Breaking Changes" },
     { message = "(?i)^chore\\+fea:", group = "Features" },
     { message = "(?i)^(feat|fea)(\\([^)]*\\))?:", group = "Features" },

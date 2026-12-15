@@ -1,4 +1,10 @@
 {
+  "05b18b0": "Add optional QR codes beside video links, in the video index, or in both places",
+  "9895932": "Add margin QR codes for ordinary URL links and enlarge the margin codes for both URL and video links",
+  "f1e103b": "Remove a stray colon from the academic-year text at the bottom of the URJC cover",
+  "4d13a4e": "Restore compilation of the example slides and fix the cover, nested bullets, and page counter",
+  "1112382": "Switch the example slides to 16:9, center cover text between the red rules, and add presentation-wide and per-slide content size presets",
+  "14ec36f": "Keep the same Latin Modern Sans glyph proportions across all seven slide content size presets",
   "99b707e": "Add a worked robot-prototype budget covering labour, equipment depreciation, software licences, overhead, professional fees and VAT, and offer the budget and conditions document as optional appendices",
   "ef75dde": "Redesign the Spanish GitHub Pages landing page with a prominent download button, links to both READMEs and a gallery of eight example PDFs",
   "a95eda2": "Link the student ZIP directly from both READMEs, offer ZIP and TGZ in the manual and download guides, and open the public guide and example PDFs inline",

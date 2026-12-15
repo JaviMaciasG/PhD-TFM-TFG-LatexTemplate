@@ -2,6 +2,25 @@
 
 This file is generated from tagged Git history with `git-cliff`. Regenerate it with `make -C Documentation changelog`; edit this configuration rather than the generated output.
 
+## [v8.16.0] - 2026-12-15
+
+### Features
+
+- Switch the example slides to 16:9, center cover text between the red rules, and add presentation-wide and per-slide content size presets
+
+- Add optional QR codes beside video links, in the video index, or in both places
+
+- Add margin QR codes for ordinary URL links and enlarge the margin codes for both URL and video links
+
+
+### Bug Fixes
+
+- Remove a stray colon from the academic-year text at the bottom of the URJC cover
+
+- Restore compilation of the example slides and fix the cover, nested bullets, and page counter
+
+- Keep the same Latin Modern Sans glyph proportions across all seven slide content size presets
+
 ## [v8.15.0] - 2026-11-27
 
 ### Features
